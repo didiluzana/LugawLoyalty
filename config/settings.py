@@ -28,8 +28,8 @@ if PUBLIC_BASE_URL:
 
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://loyalty.up.railway.app",
-    "https://loyalty.net",
+    "https://lugawloyal.up.railway.app",
+    "https://lugawloyal.net",
 ]
         
 if PUBLIC_BASE_URL:
