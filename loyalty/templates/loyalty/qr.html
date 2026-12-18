@@ -1,0 +1,18 @@
+{% extends 'loyalty/base.html' %}{% load static %}
+{% block title %}Check-in QR{% endblock %}
+{% block content %}
+<a class="text-link" href="{% url 'staff_dashboard' %}">← Staff dashboard</a>
+<section class="panel qr-panel centered">
+<p class="eyebrow">CUSTOMER CHECK-IN</p><h1>Scan to earn a stamp</h1>
+<p class="muted">Open your phone camera and scan this code after your purchase.</p>
+{% if program.checkins_enabled %}
+<div class="qr-wrap"><img id="qr-image" data-url="{% url 'qr_image' %}" src="{% url 'qr_image' %}" width="330" height="330" alt="Restaurant check-in QR code"></div>
+<p id="qr-status" role="status" class="status green">● Refreshes automatically</p>
+<p class="muted small">The QR code is valid for five minutes. Keep this screen open at the cashier. Do not print or post the code online.</p>
+<button class="button secondary" type="button" id="refresh-qr">Refresh QR now</button>
+{% else %}
+<div class="notice error">Check-ins are paused. Ask the administrator to enable them.</div>
+{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script defer src="{% static 'loyalty/qr.js' %}"></script>{% endblock %}

@@ -1,0 +1,39 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#086a72">
+<title>{{ program.name }} Loyalty | {% block title %}Loyalty card{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'loyalty/style.css' %}">
+<link rel="manifest" href="{% url 'web_manifest' %}">
+<link rel="icon" type="image/png" sizes="192x192" href="{% static 'loyalty/icons/icon-192.png' %}">
+<link rel="apple-touch-icon" sizes="180x180" href="{% static 'loyalty/icons/icon-180.png' %}">
+<meta name="apple-mobile-web-app-title" content="{{ program.name }} Loyalty">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="{% static 'loyalty/pwa.js' %}" data-worker-url="{% url 'service_worker' %}" id="pwa-script" defer></script>
+</head>
+<body>
+<header class="topbar">
+<div class="nav-inner">
+<a class="brand" href="{% url 'dashboard' %}"><img class="brand-mark" src="{% static 'loyalty/icons/brand-bowl.png' %}" width="42" height="42" alt=""><span>{{ program.name }}<small>LOYALTY</small></span></a>
+{% if user.is_authenticated %}
+<nav aria-label="Account navigation">
+{% if user.is_staff %}<a href="{% url 'staff_dashboard' %}">Staff</a>{% endif %}
+{% if user.is_superuser %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+<form action="{% url 'logout' %}" method="post">{% csrf_token %}<button type="submit" class="nav-btn">Sign out</button></form>
+</nav>
+{% endif %}
+</div>
+</header>
+<main class="container {% block main_class %}{% endblock %}">
+{% for message in messages %}
+<div role="status" class="notice {{ message.tags }}">{{ message }}</div>
+{% endfor %}
+{% block content %}{% endblock %}
+</main>
+<footer>{{ program.name }} Loyalty · Digital loyalty card
+{% if not user.is_staff and request.resolver_match.url_name != 'install_app' %}<a class="footer-install" href="{% url 'install_app' %}">Add app to home screen</a>{% endif %}
+</footer>
+{% block scripts %}{% endblock %}
+</body></html>

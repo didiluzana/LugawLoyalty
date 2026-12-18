@@ -1,0 +1,30 @@
+{% extends 'loyalty/base.html' %}
+{% block title %}{% if mode == 'register' %}Join the club{% else %}Sign in{% endif %}{% endblock %}
+{% block main_class %}auth-layout{% endblock %}
+{% block content %}
+<div class="auth-hero">
+<span class="hero-tag">GOOD FOOD. GREAT REWARDS.</span>
+<h1>Every visit<br> counts.</h1>
+<p>Enjoy your favorites and earn free food along the way.</p>
+<div class="mini-stamps" aria-hidden="true"><span>✓</span><span>✓</span><span>✓</span><span>✦</span><span>✦</span></div>
+</div>
+<section class="panel auth-panel">
+<h2>{% if mode == 'register' %}Create your loyalty card{% else %}Welcome back!{% endif %}</h2>
+<p class="muted">{% if request.session.pending_checkin %}Sign in or register to complete your check-in.{% elif mode == 'register' %}Register once, then scan when you visit.{% else %}Sign in to view your stamps and rewards.{% endif %}</p>
+<form method="post" class="form-stack">
+{% csrf_token %}
+{% if form.non_field_errors %}<div class="notice error">{{ form.non_field_errors }}</div>{% endif %}
+{% for field in form %}
+<div class="field">
+<label for="{{ field.id_for_label }}">{{ field.label }}</label>
+{{ field }}
+{% if field.errors %}<div class="field-error">{{ field.errors }}</div>{% endif %}
+{% if mode == 'register' and field.name == 'password1' %}<small class="muted">Use at least 8 characters. Avoid common or all-number passwords.</small>{% endif %}
+</div>
+{% endfor %}
+{% if mode == 'register' %}<p class="muted small">Your name and mobile number identify your loyalty account. Your password is stored securely as a hash.</p>{% endif %}
+<button class="button primary full" type="submit">{% if mode == 'register' %}Join for free{% else %}Sign in{% endif %}</button>
+</form>
+<p class="switch">{% if mode == 'register' %}Already a member? <a href="{% url 'login' %}">Sign in</a>{% else %}New here? <a href="{% url 'register' %}">Create your free card</a>{% endif %}</p>
+</section>
+{% endblock %}

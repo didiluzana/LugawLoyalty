@@ -1,0 +1,11 @@
+{% extends 'loyalty/base.html' %}{% load static %}
+{% block title %}Check in{% endblock %}
+{% block content %}
+<section class="panel centered qr-panel">
+<div class="scan-icon">✓</div>
+<h1>Checking in</h1>
+<p class="muted">Adding your restaurant visit to your loyalty card.</p>
+<form id="checkin" action="{% url 'scan' token %}" method="post">{% csrf_token %}<button type="submit" class="button primary">Add my visit</button></form>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'loyalty/checkin.js' %}" defer></script>{% endblock %}

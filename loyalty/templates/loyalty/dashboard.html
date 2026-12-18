@@ -1,0 +1,71 @@
+{% extends 'loyalty/base.html' %}{% load static %}
+{% block title %}My card{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">MY LOYALTY CARD</p><h1>Hello, {{ user.first_name|default:user.username }}!</h1><p class="muted">One visit brings you closer to your next free food.</p></div></div>
+<section class="loyalty-hero">
+<div class="hero-main"><span class="hero-tag">LOYALTY CARD · CYCLE {{ cycle_number }}</span><div class="big-number">{{ position }}<span class="cycle-denominator"> / {{ cycle_length }}</span></div><span class="hero-copy">{{ total }} lifetime visit{{ total|pluralize }}</span></div>
+<div class="hero-side"><img class="round-emblem" src="{% static 'loyalty/icons/brand-bowl.png' %}" width="80" height="80" alt="">{% if visited_today %}<span class="status light">✓ Today’s stamp collected</span>{% else %}<span class="status light">Ready for your next visit</span>{% endif %}</div>
+<div class="cycle-stamps" aria-label="{{ position }} of {{ cycle_length }} visits in this card">
+{% for stamp in stamps %}
+<div class="cycle-slot" data-visit="{{ stamp.number }}">
+<span class="cycle-stamp{% if stamp.filled %} filled{% endif %}{% if stamp.milestone %} milestone{% endif %}" role="img" aria-label="Visit {{ stamp.number }}{% if stamp.filled %}, collected{% else %}, not yet collected{% endif %}">{% if stamp.filled %}✓{% else %}{{ stamp.number }}{% endif %}</span>
+{% for label in stamp.labels %}<small class="stamp-food">{{ label }}</small>{% empty %}<small aria-hidden="true">&nbsp;</small>{% endfor %}
+</div>
+{% endfor %}
+</div>
+<div class="hero-bottom"><span aria-hidden="true">{% if cycle_complete %}✓{% else %}⌗{% endif %}</span> {% if cycle_complete %}Card complete! Your next visit starts a new card at visit 1.{% else %}Scan the current QR code at the cashier to collect your next stamp.{% endif %}</div>
+<button type="button" id="open-qr-scanner" class="button scan-button full" aria-haspopup="dialog" hidden><span aria-hidden="true">⌗</span> Scan QR Code</button>
+</section>
+<dialog id="customer-qr-scanner" class="scanner-dialog" aria-labelledby="scanner-title" data-scan-path="{% url 'scan' 'QR_TOKEN_PLACEHOLDER' %}">
+  <header class="scanner-heading">
+    <div><h2 id="scanner-title">Scan restaurant QR</h2><p class="muted">Point your camera at the current code at the cashier.</p></div>
+    <button type="button" id="close-qr-scanner" class="scanner-close" aria-label="Close scanner">×</button>
+  </header>
+  <div class="scanner-preview" id="scanner-preview">
+    <video id="scanner-video" autoplay muted playsinline hidden></video>
+    <div id="scanner-placeholder" class="scanner-placeholder"><span aria-hidden="true">⌗</span><p>Camera preview</p></div>
+    <div class="scanner-guide" aria-hidden="true" hidden></div>
+  </div>
+  <p id="scanner-status" class="scanner-status" role="status" aria-live="polite">Starting camera…</p>
+  <button type="button" id="start-qr-camera" class="button primary full">Start camera</button>
+  <button type="button" id="choose-qr-photo" class="button secondary full">Scan from photo</button>
+  <input type="file" id="qr-photo-input" accept="image/*" hidden>
+  <p class="muted small">Camera and photo scanning happen on your device. Only the check-in link is sent to the server.</p>
+</dialog>
+{% if available %}
+<section class="section">
+<div class="section-heading"><h2>Ready to redeem</h2><span class="count">{{ available.count }}</span></div>
+<div class="reward-grid">
+{% for claim in available %}
+<article class="panel claim-card" data-visit="{{ claim.period }}">
+<div class="reward-line"><span class="reward-icon" aria-hidden="true">✦</span><div><span class="eyebrow">FREE REWARD</span><h3>{{ claim.food }}</h3></div></div>
+<p class="muted">Unlocked at lifetime visit {{ claim.milestone }}. Show this code to the cashier.</p>
+<div class="code">{{ claim.code }}</div><span class="status green">Available</span>
+</article>
+{% endfor %}
+</div>
+</section>
+{% endif %}
+<section class="section">
+<div class="section-heading"><h2>Reward milestones</h2></div>
+<div class="panel milestone-list">
+{% for reward in reward_cards %}
+<div class="milestone-row" data-visit="{{ reward.target }}">
+  <span class="milestone-badge{% if reward.reached %} reached{% endif %}">{{ reward.target }}</span>
+  <div class="milestone-content"><h3>{{ reward.food }}</h3><p class="muted">Free at visit {{ reward.target }} of each card{% if reward.description %} · {{ reward.description }}{% endif %}</p></div>
+  {% if reward.reached %}<span class="status green">✓ Reached</span>{% else %}<span class="status">{{ reward.remaining }} to go</span>{% endif %}
+</div>
+{% empty %}<p>New rewards are coming soon.</p>{% endfor %}
+</div>
+</section>
+<section class="section history-grid">
+<article class="panel"><h2>Recent visits</h2>
+{% for visit in visits %}<div class="list-line"><div class="row-icon">✓</div><div><strong>Restaurant visit</strong><small>{{ visit.created_at|date:"M j, Y · g:i A" }}</small></div><span class="push status green">+1 stamp</span></div>{% empty %}<p class="muted">Your visits will appear here.</p>{% endfor %}
+</article>
+<article class="panel"><h2>Redeemed rewards</h2>
+{% for claim in redeemed %}<div class="list-line"><div class="row-icon">✦</div><div><strong>{{ claim.food }}</strong><small>{{ claim.redeemed_at|date:"M j, Y" }}</small></div><span class="push status">Redeemed</span></div>{% empty %}<p class="muted">No rewards redeemed yet.</p>{% endfor %}
+</article>
+</section>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'loyalty/vendor/jsQR.js' %}" defer></script><script src="{% static 'loyalty/scanner.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'loyalty/base.html' %}{% load static %}
+{% block title %}Add loyalty app{% endblock %}
+{% block content %}
+<section class="install-card panel" id="install-card">
+  <div class="install-intro">
+    <img class="app-icon" src="{% static 'loyalty/icons/icon-192.png' %}" width="94" height="94" alt="{{ program.name }} app icon">
+    <h1>Add your loyalty app</h1>
+    <p class="muted">Keep {{ program.name }} Loyalty on your home screen for quick access to your visits and free food.</p>
+  </div>
+  <div id="install-confirmed" class="notice success" hidden>You're using the loyalty app. Open your card below.</div>
+  <div id="install-options">
+    <button id="install-app-button" class="button install-primary full" type="button" hidden>Install loyalty app</button>
+    <p id="install-status" class="muted small" aria-live="polite"></p>
+    <section class="install-platform" id="android-instructions">
+      <h2>Android</h2>
+      <ol class="install-steps">
+        <li>Open this page in Chrome.</li>
+        <li>Tap the browser menu (⋮), then <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+        <li>Confirm the installation.</li>
+      </ol>
+    </section>
+    <section class="install-platform" id="ios-instructions">
+      <h2>iPhone / iPad</h2>
+      <ol class="install-steps">
+        <li>Open this page in Safari.</li>
+        <li>Tap <strong>Share</strong> (or open the Page Menu, then Share).</li>
+        <li>Choose <strong>Add to Home Screen</strong>.</li>
+        <li>Enable <strong>Open as Web App</strong> if shown, then tap <strong>Add</strong>.</li>
+      </ol>
+    </section>
+    <p class="muted small">If you scanned through an in-app browser, open this page in Chrome or Safari first. Your phone needs internet to collect stamps.</p>
+  </div>
+  <a class="button primary full" href="{% url 'dashboard' %}">Open my loyalty card</a>
+</section>
+{% endblock %}

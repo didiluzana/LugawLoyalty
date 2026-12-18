@@ -1,0 +1,22 @@
+{% extends 'loyalty/base.html' %}{% load static %}
+{% block title %}App install QR{% endblock %}
+{% block main_class %}install-qr-print{% endblock %}
+{% block content %}
+<a class="text-link install-qr-back" href="{% url 'staff_dashboard' %}">← Staff dashboard</a>
+<section class="panel qr-panel centered install-qr-panel">
+  <img class="app-icon print-app-icon" src="{% static 'loyalty/icons/icon-192.png' %}" width="72" height="72" alt="">
+  <p class="eyebrow">{{ program.name }} Loyalty</p>
+  <h1>Scan to add the loyalty app</h1>
+  <p class="muted">Open your phone camera and scan to add a shortcut to your home screen.</p>
+  <div class="qr-wrap install-qr-wrap">
+    <img src="{% url 'install_qr_image' %}" width="330" height="330" alt="Permanent loyalty app installation QR code">
+  </div>
+  <div class="install-platform-labels"><span>Android</span><span>iPhone</span></div>
+  <p class="muted small install-url">{{ install_url }}</p>
+  <p class="small">Follow the install instructions on your phone. This QR is for installation only, not for recording visits.</p>
+  <div class="install-qr-controls">
+    <a class="button primary full" href="{% url 'install_qr_image' %}" download="loyalty-install-qr.png">Download QR image</a>
+    <button type="button" id="print-install-qr" class="button secondary full">Print QR poster</button>
+  </div>
+</section>
+{% endblock %}

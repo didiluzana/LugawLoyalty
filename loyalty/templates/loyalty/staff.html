@@ -1,0 +1,25 @@
+{% extends 'loyalty/base.html' %}
+{% block title %}Staff dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">STAFF DASHBOARD</p><h1>Restaurant loyalty</h1><p class="muted">Manage customer visits and redeem free food.</p></div><span class="status {% if program.checkins_enabled %}green{% endif %}">{% if program.checkins_enabled %}● Check-ins open{% else %}Check-ins paused{% endif %}</span></div>
+{% if invalid_rewards %}<div class="notice error">{{ invalid_rewards }} active reward{{ invalid_rewards|pluralize }} outside the 10-visit card. Ask the administrator to set its milestone between 1 and 10.</div>{% endif %}
+<div class="stats">
+<div class="panel stat"><span>Visits today</span><strong>{{ today_count }}</strong></div>
+<div class="panel stat"><span>Unclaimed rewards</span><strong>{{ ready_count }}</strong></div>
+<div class="panel stat"><span>Redeemed today</span><strong>{{ redeemed_count }}</strong></div>
+</div>
+<div class="staff-actions section staff-actions-three">
+<a class="action action-dark" href="{% url 'staff_qr' %}"><span class="action-icon">⌗</span><div><h2>Show check-in QR</h2><p>Display at the cashier for customer visits.</p></div><span aria-hidden="true">→</span></a>
+<a class="action action-install" href="{% url 'staff_install_qr' %}"><span class="action-icon" aria-hidden="true">↓</span><div><h2>App install QR</h2><p>Print a permanent QR to add the app to customers’ phones.</p></div><span aria-hidden="true">→</span></a>
+<a class="action action-light" href="{% url 'staff_redeem' %}"><span class="action-icon">✦</span><div><h2>Redeem reward</h2><p>Verify a customer’s reward code.</p></div><span aria-hidden="true">→</span></a>
+</div>
+{% if user.is_superuser %}<p><a class="text-link" href="{% url 'admin:index' %}">Manage rewards, users and settings →</a></p>{% endif %}
+<div class="section history-grid">
+<section class="panel"><h2>Recent check-ins</h2>
+{% for visit in recent_visits %}<div class="list-line"><div class="row-icon">✓</div><div><strong>{{ visit.customer.first_name|default:visit.customer.username }}</strong><small>{{ visit.customer.username }} · {{ visit.created_at|date:"M j, g:i A" }}</small></div></div>{% empty %}<p class="muted">No visits recorded yet.</p>{% endfor %}
+</section>
+<section class="panel"><h2>Recent redemptions</h2>
+{% for claim in recent_redemptions %}<div class="list-line"><div class="row-icon">✦</div><div><strong>{{ claim.food }}</strong><small>{{ claim.customer.first_name|default:claim.customer.username }} · {{ claim.redeemed_at|date:"M j, g:i A" }}</small><small>Staff: {{ claim.redeemed_by.username }}</small></div></div>{% empty %}<p class="muted">No rewards redeemed yet.</p>{% endfor %}
+</section>
+</div>
+{% endblock %}
