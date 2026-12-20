@@ -51,27 +51,37 @@
   function acceptCode(raw) {
     let url;
     try {
-      url = new URL(raw.trim());
+      const value = String(raw || "").trim();
+      if (!value) throw new Error("Empty QR content");
+      // Cashier QR codes may be generated using PUBLIC_BASE_URL or a Railway
+      // proxy hostname, while customers may open the app through www/custom
+      // domains. Parse the URL, but always continue on THIS app's origin.
+      url = new URL(value, window.location.origin);
     } catch (_) {
       tell("That is not a restaurant check-in QR. Please scan the cashier's code.", "error");
       return false;
     }
+
     const path = url.pathname;
     const end = suffix.length ? -suffix.length : undefined;
     const token = path.slice(prefix.length, end);
-    // Never open arbitrary web links or a different restaurant's origin.
-    if (url.origin !== window.location.origin || url.username || url.password ||
-        !path.startsWith(prefix) || !path.endsWith(suffix) ||
-        !/^[A-Za-z0-9_.:-]{1,500}$/.test(token)) {
-      tell("That is not a check-in QR for this website. Please scan the cashier's current code.", "error");
+    // Do not require the QR host to exactly match the page host: Railway and
+    // custom-domain aliases can differ. We never navigate to the QR's host;
+    // we extract only the signed token and send it to this site's own route.
+    // The Django scan view verifies the signature and expiry before stamping.
+    if ((url.protocol !== "http:" && url.protocol !== "https:") ||
+        url.username || url.password || !path.startsWith(prefix) ||
+        !path.endsWith(suffix) || !/^[A-Za-z0-9_.:-]{1,500}$/.test(token)) {
+      tell("This is not the cashier's check-in QR. Please scan the current code at the cashier.", "error");
       return false;
     }
+
     if (!navigating) {
       navigating = true;
       stopCamera();
       tell("QR found. Recording your visit…", "success");
-      // The normal scan page verifies the timestamped signature, checks login
-      // and submits its existing CSRF-protected form. No client-side stamping.
+      // Always navigate to the same-origin route. The server validates the
+      // signed, short-lived token and handles login, CSRF and duplicate checks.
       window.location.assign(prefix + token + suffix);
     }
     return true;
